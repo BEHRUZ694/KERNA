@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Recovery Calculator</title>
+    <style>
+        /* Basic styling for the calculator */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .formula {
+            background-color: #eef2f7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-style: italic;
+            text-align: center;
+            border-left: 4px solid #3498db;
+        }
+        
+        .info-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Core Recovery Calculator</h1>
+        
+        <div class="formula">
+            Advanced calculation including core diameter and specific gravity
+        </div>
+        
+        <form id="calculatorForm">
+            <div class="input-group">
+                <label for="drilledInterval">Drilled Interval Length (meters):</label>
+                <input 
+                    type="number" 
+                    id="drilledInterval" 
+                    placeholder="Enter drilled interval length" 
+                    step="any" 
+                    min="0"
+                    required
+                >
+                <div class="info-text">Length of the borehole section</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="recoveredCore">Recovered Core Length (meters):</label>
+                <input 
+                    type="number" 
+                    id="recoveredCore" 
+                    placeholder="Enter recovered core length" 
+                    step="any" 
+                    min="0"
+                    required
+                >
+                <div class="info-text">Actual length of core extracted</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="coreDiameter">Core Diameter (millimeters):</label>
+                <input 
+                    type="number" 
+                    id="coreDiameter" 
+                    placeholder="Enter core diameter" 
+                    step="any" 
+                    min="0"
+                    required
+                >
+                <div class="info-text">Diameter of the core sample</div>
+            </div>
+            
+            <div class="input-group">
+                <label for="specificGravity">Specific Gravity (g/cm³):</label>
+                <input 
+                    type="number" 
+                    id="specificGravity" 
+                    placeholder="Enter specific gravity" 
+                    step="any" 
+                    min="0"
+                    required
+                >
+                <div class="info-text">Density of the core material</div>
+            </div>
+            
+            <button type="submit">Calculate</button>
+        </form>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // JavaScript to handle form submission and advanced calculation
+        document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent default form submission
+            
+            // Get input values
+            const drilledInterval = parseFloat(document.getElementById('drilledInterval').value);
+            const recoveredCore = parseFloat(document.getElementById('recoveredCore').value);
+            const coreDiameter = parseFloat(document.getElementById('coreDiameter').value);
+            const specificGravity = parseFloat(document.getElementById('specificGravity').value);
+            const resultDiv = document.getElementById('result');
+            
+            // Clear previous result classes
+            resultDiv.className = '';
+            
+            // Validate inputs
+            if (isNaN(drilledInterval) || isNaN(recoveredCore) || isNaN(coreDiameter) || isNaN(specificGravity)) {
+                showError(resultDiv, 'Please enter valid numeric values for all fields.');
+                return;
+            }
+            
+            if (drilledInterval <= 0) {
+                showError(resultDiv, 'Drilled interval length must be greater than zero.');
+                return;
+            }
+            
+            if (recoveredCore < 0) {
+                showError(resultDiv, 'Recovered core length cannot be negative.');
+                return;
+            }
+            
+            if (coreDiameter <= 0) {
+                showError(resultDiv, 'Core diameter must be greater than zero.');
+                return;
+            }
+            
+            if (specificGravity <= 0) {
+                showError(resultDiv, 'Specific gravity must be greater than zero.');
+                return;
+            }
+            
+            try {
+                // Convert core diameter from millimeters to meters
+                const coreDiameterMeters = coreDiameter / 1000;
+                
+                // Calculate core cross-section area (in square meters)
+                const radius = coreDiameterMeters / 2;
+                const area = Math.PI * radius * radius;
+                
+                // Calculate recovered core volume (in cubic meters)
+                const volume = area * recoveredCore;
+                
+                // Calculate recovered core mass (in kg)
+                // Note: specific gravity in g/cm³ needs to be converted to kg/m³ (multiply by 1000)
+                const density = specificGravity * 1000; // kg/m³
+                const mass = volume * density;
+                
+                // Calculate theoretical maximum core mass (in kg)
+                const maxVolume = area * drilledInterval;
+                const maxMass = maxVolume * density;
+                
+                // Calculate Core Recovery percentage
+                const recoveryPercentage = (mass / maxMass) * 100;
+                
+                // Round to 2 decimal places
+                const roundedPercentage = Math.round(recoveryPercentage * 100) / 100;
+                
+                // Display the result
+                showSuccess(resultDiv, `Core Recovery: ${roundedPercentage} %`);
+            } catch (error) {
+                showError(resultDiv, `Calculation error: ${error.message}`);
+            }
+        });
+        
+        // Helper function to display success message
+        function showSuccess(element, message) {
+            element.textContent = message;
+            element.className = 'success';
+        }
+        
+        // Helper function to display error message
+        function showError(element, message) {
+            element.textContent = message;
+            element.className = 'error';
+        }
+    </script>
+</body>
+</html>
